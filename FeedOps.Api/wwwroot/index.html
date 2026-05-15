@@ -3,150 +3,625 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FeedOps AI Assistant</title>
+  <title>FeedOps Asistan — Operasyon Zekası</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #222; }
-    header { background: #1a3a5c; color: white; padding: 18px 32px; }
-    header h1 { font-size: 1.4rem; }
-    header p { font-size: 0.85rem; opacity: 0.75; margin-top: 4px; }
-    main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
-    .card h2 { font-size: 0.95rem; color: #555; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .card .value { font-size: 1.6rem; font-weight: 700; color: #1a3a5c; }
-    .card .label { font-size: 0.82rem; color: #777; margin-top: 2px; }
-    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin: 2px; }
-    .tag.critical { background: #fee2e2; color: #b91c1c; }
-    .tag.warning { background: #fef3c7; color: #92400e; }
-    .tag.normal { background: #d1fae5; color: #065f46; }
-    .tag.delayed { background: #fee2e2; color: #b91c1c; }
-    ul.detail { margin-top: 10px; padding-left: 16px; font-size: 0.85rem; color: #444; line-height: 1.7; }
-    .ai-box { background: white; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
-    .ai-box h2 { font-size: 1rem; color: #1a3a5c; margin-bottom: 14px; }
-    .ai-input-row { display: flex; gap: 10px; }
-    .ai-input-row input { flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
-    .ai-input-row button { padding: 10px 20px; background: #1a3a5c; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
-    .ai-input-row button:hover { background: #244d78; }
-    .ai-answer { margin-top: 16px; padding: 14px; background: #f8fafc; border-left: 4px solid #1a3a5c; border-radius: 4px; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; display: none; }
-    .ai-answer .meta { font-size: 0.75rem; color: #888; margin-top: 8px; }
-    .loading { color: #888; font-style: italic; }
-    .error { color: #b91c1c; }
+    /* ── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-deep:   #004B2D;
+      --green-forest: #0F5A36;
+      --green-mid:    #2F7D32;
+      --gold:         #F2B705;
+      --gold-dark:    #DFA400;
+      --gold-light:   #F6C453;
+      --bg:           #F7F1E8;
+      --panel:        #EFE3CC;
+      --card-white:   #FFFDF8;
+      --border:       #E2D3B8;
+      --text-dark:    #1F2933;
+      --text-muted:   #5F6F64;
+      --text-gray:    #6B7280;
+      --red-soft:     #FEE2E2;
+      --red-text:     #991B1B;
+      --yellow-soft:  #FEF3C7;
+      --yellow-text:  #92400E;
+      --green-soft:   #DCFCE7;
+      --green-text:   #166534;
+    }
+
+    html { font-size: 15px; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ───────────────────────────────────── */
+    .header {
+      background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-forest) 100%);
+      color: #fff;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+    .header-logo {
+      width: 38px; height: 38px;
+      background: var(--gold);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--green-deep);
+      letter-spacing: -1px;
+      flex-shrink: 0;
+    }
+    .header-title { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.01em; }
+    .header-sub { font-size: 0.72rem; opacity: 0.65; margin-top: 2px; letter-spacing: 0.03em; }
+    .header-badge {
+      background: rgba(242,183,5,.15);
+      border: 1px solid rgba(242,183,5,.35);
+      color: var(--gold-light);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── Layout ───────────────────────────────────── */
+    .page-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+      flex: 1;
+      width: 100%;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* ── Stat Cards ───────────────────────────────── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--card-white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--green-forest);
+    }
+    .stat-card.warn::before { background: var(--gold-dark); }
+    .stat-card.alert::before { background: #C0392B; }
+
+    .stat-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .stat-card-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+    }
+    .stat-icon {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      background: var(--panel);
+      color: var(--green-forest);
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--green-deep);
+      line-height: 1;
+      margin-bottom: 3px;
+    }
+    .stat-value.warn-val { color: #B45309; }
+    .stat-value.alert-val { color: #C0392B; }
+    .stat-desc {
+      font-size: 0.75rem;
+      color: var(--text-gray);
+      margin-bottom: 10px;
+    }
+    .stat-detail {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      list-style: none;
+    }
+    .stat-detail li { padding: 1px 0; }
+
+    /* ── Tags ─────────────────────────────────────── */
+    .tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+    .tag.critical { background: var(--red-soft); color: var(--red-text); }
+    .tag.warning  { background: var(--yellow-soft); color: var(--yellow-text); }
+    .tag.ok       { background: var(--green-soft); color: var(--green-text); }
+    .tag.delayed  { background: var(--red-soft); color: var(--red-text); }
+
+    /* ── AI Section ───────────────────────────────── */
+    .ai-section { display: flex; flex-direction: column; gap: 0; }
+
+    .ai-card {
+      background: var(--card-white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,75,45,.08);
+      overflow: hidden;
+    }
+
+    .ai-card-header {
+      background: linear-gradient(135deg, var(--green-deep), var(--green-forest));
+      padding: 22px 28px 20px;
+      color: #fff;
+    }
+    .ai-card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ai-card-header h2 span.ai-dot {
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .ai-card-header p {
+      font-size: 0.8rem;
+      opacity: 0.7;
+    }
+
+    .ai-body { padding: 24px 28px; }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .chip {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.78rem;
+      color: var(--green-forest);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .chip:hover {
+      background: var(--green-deep);
+      color: #fff;
+      border-color: var(--green-deep);
+    }
+
+    /* Input row */
+    .ai-input-wrap {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .ai-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text-dark);
+      transition: border-color .15s;
+      outline: none;
+    }
+    .ai-input:focus {
+      border-color: var(--green-forest);
+      background: #fff;
+    }
+    .ai-input::placeholder { color: var(--text-gray); }
+
+    .ai-send-btn {
+      padding: 12px 22px;
+      background: var(--green-deep);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-send-btn:hover { background: var(--green-forest); }
+    .ai-send-btn:disabled { background: var(--text-gray); cursor: not-allowed; }
+
+    /* Response area */
+    .ai-response-wrap { margin-top: 20px; }
+
+    .ai-placeholder {
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--text-gray);
+      font-size: 0.85rem;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .ai-placeholder strong { display: block; margin-bottom: 4px; color: var(--text-muted); font-size: 0.9rem; }
+
+    .ai-loading {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--green-forest);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .ai-answer-box {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .ai-answer-content {
+      padding: 18px 20px;
+      background: #fff;
+      font-size: 0.9rem;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      color: var(--text-dark);
+    }
+    .ai-answer-footer {
+      padding: 8px 20px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ai-source-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
+    .ai-source-badge.blocked { background: var(--red-soft); color: var(--red-text); }
+    .ai-source-badge.fallback { background: var(--yellow-soft); color: var(--yellow-text); }
+
+    .ai-blocked-box {
+      padding: 16px 20px;
+      background: var(--red-soft);
+      border-left: 4px solid #C0392B;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--red-text);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .ai-blocked-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── Footer ───────────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding: 18px 24px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    /* ── Responsive ───────────────────────────────── */
+    @media (max-width: 600px) {
+      .header { padding: 0 16px; }
+      .header-badge { display: none; }
+      .page-wrap { padding: 18px 14px 32px; }
+      .ai-body { padding: 18px 16px; }
+      .ai-card-header { padding: 18px 16px; }
+      .ai-input-wrap { flex-direction: column; }
+      .ai-send-btn { justify-content: center; }
+    }
   </style>
 </head>
 <body>
-<header>
-  <h1>FeedOps AI Assistant</h1>
-  <p>Üretim · Stok · Sevkiyat · Kalite — Yapay Zeka Destekli Operasyonel Özet</p>
+
+<!-- ── Header ─────────────────────────────────────── -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">FO</div>
+    <div>
+      <div class="header-title">FeedOps Asistan</div>
+      <div class="header-sub">Üretim · Stok · Sevkiyat · Kalite</div>
+    </div>
+  </div>
+  <div class="header-badge">Dahili Kullanım</div>
 </header>
 
-<main>
-  <div class="grid" id="cards">
-    <div class="card" id="card-production">
-      <h2>Üretim Özeti</h2>
-      <div class="value" id="prod-achievement">—</div>
-      <div class="label">Hedef gerçekleşme oranı</div>
-      <ul class="detail" id="prod-detail"></ul>
+<!-- ── Page ───────────────────────────────────────── -->
+<div class="page-wrap">
+
+  <!-- Stat Cards -->
+  <div class="section-label">Bugünkü Operasyon Durumu</div>
+  <div class="stat-grid">
+
+    <div class="stat-card" id="card-production">
+      <div class="stat-card-header">
+        <div class="stat-card-title">Üretim</div>
+        <div class="stat-icon">🏭</div>
+      </div>
+      <div class="stat-value" id="prod-value">—</div>
+      <div class="stat-desc">Hedef gerçekleşme oranı</div>
+      <ul class="stat-detail" id="prod-detail"></ul>
     </div>
-    <div class="card" id="card-inventory">
-      <h2>Kritik Stok</h2>
-      <div class="value" id="inv-count">—</div>
-      <div class="label">Dikkat gerektiren hammadde</div>
-      <ul class="detail" id="inv-detail"></ul>
+
+    <div class="stat-card alert" id="card-inventory">
+      <div class="stat-card-header">
+        <div class="stat-card-title">Kritik Stok</div>
+        <div class="stat-icon">📦</div>
+      </div>
+      <div class="stat-value alert-val" id="inv-value">—</div>
+      <div class="stat-desc">Dikkat gerektiren hammadde</div>
+      <ul class="stat-detail" id="inv-detail"></ul>
     </div>
-    <div class="card" id="card-shipment">
-      <h2>Sevkiyat Gecikmesi</h2>
-      <div class="value" id="ship-count">—</div>
-      <div class="label">Bugünkü geciken sevkiyat</div>
-      <ul class="detail" id="ship-detail"></ul>
+
+    <div class="stat-card warn" id="card-shipment">
+      <div class="stat-card-header">
+        <div class="stat-card-title">Sevkiyat</div>
+        <div class="stat-icon">🚚</div>
+      </div>
+      <div class="stat-value warn-val" id="ship-value">—</div>
+      <div class="stat-desc">Bugün geciken sevkiyat</div>
+      <ul class="stat-detail" id="ship-detail"></ul>
     </div>
-    <div class="card" id="card-quality">
-      <h2>Kalite Uyarıları</h2>
-      <div class="value" id="qual-count">—</div>
-      <div class="label">Uyarı alan parti sayısı</div>
-      <ul class="detail" id="qual-detail"></ul>
+
+    <div class="stat-card warn" id="card-quality">
+      <div class="stat-card-header">
+        <div class="stat-card-title">Kalite</div>
+        <div class="stat-icon">🔬</div>
+      </div>
+      <div class="stat-value warn-val" id="qual-value">—</div>
+      <div class="stat-desc">Uyarı alan parti sayısı</div>
+      <ul class="stat-detail" id="qual-detail"></ul>
+    </div>
+
+  </div>
+
+  <!-- AI Section -->
+  <div class="section-label">Yapay Zeka Operasyon Asistanı</div>
+  <div class="ai-section">
+    <div class="ai-card">
+
+      <div class="ai-card-header">
+        <h2><span class="ai-dot"></span> Yapay Zeka Operasyon Asistanı</h2>
+        <p>Üretim, stok, sevkiyat gecikmeleri ve kalite durumu hakkında soru sorun.</p>
+      </div>
+
+      <div class="ai-body">
+
+        <!-- Suggested chips -->
+        <div class="chips">
+          <button class="chip" onclick="fillAndAsk('Bugün kritik stok var mı?')">Bugün kritik stok var mı?</button>
+          <button class="chip" onclick="fillAndAsk('Üretim hedefinin altında kalan fabrikalar hangileri?')">Hedefin altında kalan fabrikalar?</button>
+          <button class="chip" onclick="fillAndAsk('Sevkiyat gecikmeleri var mı?')">Sevkiyat gecikmeleri?</button>
+          <button class="chip" onclick="fillAndAsk('Kalite uyarısı olan partiler neler?')">Kalite uyarıları?</button>
+          <button class="chip" onclick="fillAndAsk('Genel operasyon özeti ver')">Genel operasyon özeti</button>
+        </div>
+
+        <!-- Input -->
+        <div class="ai-input-wrap">
+          <input
+            class="ai-input"
+            type="text"
+            id="ai-question"
+            placeholder="Sorunuzu yazın..."
+            autocomplete="off"
+          />
+          <button class="ai-send-btn" id="ai-send-btn" onclick="askAi()">
+            <span>Sor</span>
+            <span>&#9658;</span>
+          </button>
+        </div>
+
+        <!-- Response -->
+        <div class="ai-response-wrap" id="ai-response-wrap">
+          <div class="ai-placeholder">
+            <strong>Asistan hazır</strong>
+            Yukarıdaki önerilerden birini seçin veya kendi sorunuzu yazın.
+          </div>
+
+        </div>
+
+      </div>
     </div>
   </div>
 
-  <div class="ai-box">
-    <h2>Yapay Zekaya Sor</h2>
-    <div class="ai-input-row">
-      <input type="text" id="ai-question" placeholder="Örnek: Bugün kritik stok var mı? / Hangi fabrika hedefte değil?" />
-      <button onclick="askAi()">Sor</button>
-    </div>
-    <div class="ai-answer" id="ai-answer"></div>
-  </div>
-</main>
+</div>
+
+<!-- ── Footer ─────────────────────────────────────── -->
+<footer class="footer">
+  Operasyonel karar desteği için yerel demo &nbsp;·&nbsp; FeedOps Asistan v1.0 &nbsp;·&nbsp; Dahili Kullanım
+</footer>
 
 <script>
 const BASE = '';
 
+/* ── Card loaders ──────────────────────────────── */
 async function loadProduction() {
-  const res = await fetch(`${BASE}/api/production/summary`);
-  const d = await res.json();
-  document.getElementById('prod-achievement').textContent = `%${d.achievementPercent}`;
-  const ul = document.getElementById('prod-detail');
-  ul.innerHTML = `<li>Planlanan: ${d.totalPlannedTon} ton</li><li>Gerçekleşen: ${d.totalActualTon} ton</li>`;
-  if (d.factoriesBelowTarget?.length > 0) {
-    d.factoriesBelowTarget.forEach(f => {
-      ul.innerHTML += `<li><span class="tag delayed">${f.factory}</span> eksik: ${f.shortfallTon} ton</li>`;
-    });
-  } else {
-    ul.innerHTML += `<li><span class="tag normal">Tüm fabrikalar hedefe ulaştı</span></li>`;
-  }
-  ul.innerHTML += `<li>En uzun duruş: ${d.highestDowntimeFactory} (${d.highestDowntimeMin} dk)</li>`;
+  try {
+    const d = await fetch(`${BASE}/api/production/summary`).then(r => r.json());
+    const card = document.getElementById('card-production');
+    const val  = document.getElementById('prod-value');
+    const ul   = document.getElementById('prod-detail');
+
+    val.textContent = `%${d.achievementPercent}`;
+    if (d.achievementPercent >= 100) {
+      val.classList.remove('warn-val','alert-val');
+      card.classList.remove('warn','alert');
+    } else if (d.achievementPercent >= 90) {
+      val.classList.add('warn-val');
+      card.classList.add('warn');
+    } else {
+      val.classList.add('alert-val');
+      card.classList.add('alert');
+    }
+
+    ul.innerHTML = `<li>Planlanan: ${d.totalPlannedTon} ton &nbsp;·&nbsp; Gerçekleşen: ${d.totalActualTon} ton</li>`;
+    if (d.factoriesBelowTarget?.length > 0) {
+      d.factoriesBelowTarget.forEach(f => {
+        ul.innerHTML += `<li><span class="tag delayed">Eksik</span> ${f.factory} — ${f.shortfallTon} ton</li>`;
+      });
+    } else {
+      ul.innerHTML += `<li><span class="tag ok">✓</span> Tüm fabrikalar hedefe ulaştı</li>`;
+    }
+    ul.innerHTML += `<li>En uzun duruş: ${d.highestDowntimeFactory} (${d.highestDowntimeMin} dk)</li>`;
+  } catch { document.getElementById('prod-value').textContent = '?'; }
 }
 
 async function loadInventory() {
-  const res = await fetch(`${BASE}/api/inventory/critical`);
-  const d = await res.json();
-  document.getElementById('inv-count').textContent = d.criticalItems?.length ?? 0;
-  const ul = document.getElementById('inv-detail');
-  if (!d.criticalItems || d.criticalItems.length === 0) {
-    ul.innerHTML = `<li><span class="tag normal">Stok seviyeleri normal</span></li>`;
-  } else {
-    d.criticalItems.forEach(i => {
-      const cls = i.riskLevel === 'Critical' ? 'critical' : 'warning';
-      ul.innerHTML += `<li><span class="tag ${cls}">${i.riskLevel}</span> ${i.material}: ${i.daysRemaining} gün</li>`;
-    });
-  }
+  try {
+    const d = await fetch(`${BASE}/api/inventory/critical`).then(r => r.json());
+    const count = d.criticalItems?.length ?? 0;
+    document.getElementById('inv-value').textContent = count;
+    const ul = document.getElementById('inv-detail');
+    if (count === 0) {
+      ul.innerHTML = `<li><span class="tag ok">✓</span> Tüm stoklar normal</li>`;
+    } else {
+      d.criticalItems.forEach(i => {
+        const cls = i.riskLevel === 'Critical' ? 'critical' : 'warning';
+        ul.innerHTML += `<li><span class="tag ${cls}">${i.riskLevel}</span> ${i.material}: ${i.daysRemaining} gün</li>`;
+      });
+    }
+  } catch { document.getElementById('inv-value').textContent = '?'; }
 }
 
 async function loadShipment() {
-  const res = await fetch(`${BASE}/api/shipment/delays`);
-  const d = await res.json();
-  document.getElementById('ship-count').textContent = d.delayCount ?? 0;
-  const ul = document.getElementById('ship-detail');
-  if (!d.delayCount) {
-    ul.innerHTML = `<li><span class="tag normal">Gecikme yok</span></li>`;
-  } else {
-    ul.innerHTML = `<li>Gecikme oranı: %${d.delayPercent}</li>`;
-    d.delayedShipments?.forEach(s => {
-      ul.innerHTML += `<li><span class="tag delayed">${s.city}</span> ${s.dealer} — ${s.plannedDelivery} → ${s.actualDelivery}</li>`;
-    });
-  }
+  try {
+    const d = await fetch(`${BASE}/api/shipment/delays`).then(r => r.json());
+    document.getElementById('ship-value').textContent = d.delayCount ?? 0;
+    const ul = document.getElementById('ship-detail');
+    if (!d.delayCount) {
+      ul.innerHTML = `<li><span class="tag ok">✓</span> Gecikme yok</li>`;
+    } else {
+      ul.innerHTML = `<li>Gecikme oranı: %${d.delayPercent}</li>`;
+      d.delayedShipments?.forEach(s => {
+        ul.innerHTML += `<li><span class="tag delayed">Geç</span> ${s.city} — ${s.dealer}: ${s.plannedDelivery} → ${s.actualDelivery}</li>`;
+      });
+    }
+  } catch { document.getElementById('ship-value').textContent = '?'; }
 }
 
 async function loadQuality() {
-  const res = await fetch(`${BASE}/api/quality/warnings`);
-  const d = await res.json();
-  document.getElementById('qual-count').textContent = d.warningCount ?? 0;
-  const ul = document.getElementById('qual-detail');
-  if (!d.warningCount) {
-    ul.innerHTML = `<li><span class="tag normal">Kalite sorun yok</span></li>`;
-  } else {
-    d.warnings?.forEach(w => {
-      ul.innerHTML += `<li><span class="tag warning">Uyarı</span> ${w.batchNo} — ${w.product}: ${w.explanation}</li>`;
-    });
-  }
+  try {
+    const d = await fetch(`${BASE}/api/quality/warnings`).then(r => r.json());
+    document.getElementById('qual-value').textContent = d.warningCount ?? 0;
+    const ul = document.getElementById('qual-detail');
+    if (!d.warningCount) {
+      ul.innerHTML = `<li><span class="tag ok">✓</span> Kalite sorun yok</li>`;
+    } else {
+      d.warnings?.forEach(w => {
+        ul.innerHTML += `<li><span class="tag warning">Uyarı</span> ${w.batchNo} — ${w.product}</li>`;
+        ul.innerHTML += `<li style="padding-left:6px;font-size:0.73rem;color:var(--text-gray)">${w.explanation}</li>`;
+      });
+    }
+  } catch { document.getElementById('qual-value').textContent = '?'; }
+}
+
+/* ── AI Ask ────────────────────────────────────── */
+function fillAndAsk(text) {
+  document.getElementById('ai-question').value = text;
+  askAi();
 }
 
 async function askAi() {
-  const q = document.getElementById('ai-question').value.trim();
+  const input = document.getElementById('ai-question');
+  const btn   = document.getElementById('ai-send-btn');
+  const wrap  = document.getElementById('ai-response-wrap');
+  const q = input.value.trim();
   if (!q) return;
-  const box = document.getElementById('ai-answer');
-  box.style.display = 'block';
-  box.innerHTML = '<span class="loading">Yanıt hazırlanıyor...</span>';
+
+  btn.disabled = true;
+  wrap.innerHTML = `
+    <div class="ai-loading">
+      <div class="spinner"></div>
+      <span>Yanıt hazırlanıyor, lütfen bekleyin...</span>
+    </div>`;
 
   try {
     const res = await fetch(`${BASE}/api/ai/ask`, {
@@ -154,13 +629,59 @@ async function askAi() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question: q })
     });
+
     const d = await res.json();
-    box.textContent = d.answer;
-    const aiStatus = d.blocked ? 'Engellendi' : d.usedOllama ? 'Evet (Ollama)' : 'Hayır (fallback)';
-    box.innerHTML += `<div class="meta">Kaynak: ${d.source} | AI: ${aiStatus}</div>`;
+
+    if (d.blocked) {
+      wrap.innerHTML = `
+        <div class="ai-blocked-box">
+          <span class="ai-blocked-icon">⚠</span>
+          <div>
+            <strong style="display:block;margin-bottom:3px">İstek işlenemedi</strong>
+            ${escHtml(d.answer)}
+          </div>
+        </div>`;
+      btn.disabled = false;
+      return;
+    }
+
+    const sourceBadgeCls = d.usedFallback ? 'fallback' : '';
+    const sourceLabel = {
+      inventory: 'Stok',
+      production: 'Üretim',
+      shipment: 'Sevkiyat',
+      quality: 'Kalite',
+      all: 'Genel Özet'
+    }[d.source] ?? d.source;
+
+    const aiLabel = d.usedOllama ? 'Ollama Yapay Zeka' : 'Kural Tabanlı';
+
+    wrap.innerHTML = `
+      <div class="ai-answer-box">
+        <div class="ai-answer-content">${escHtml(d.answer)}</div>
+        <div class="ai-answer-footer">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="ai-source-badge ${sourceBadgeCls}">${sourceLabel}</span>
+            <span>${aiLabel} · ${new Date().toLocaleTimeString('tr-TR')}</span>
+          </div>
+          ${d.usedFallback ? '<span style="color:var(--gold-dark)">⚡ Ollama çevrimdışı — kural tabanlı özet kullanıldı</span>' : ''}
+        </div>
+      </div>`;
+
   } catch {
-    box.innerHTML = '<span class="error">API bağlantı hatası.</span>';
+    wrap.innerHTML = `<div class="ai-blocked-box"><span class="ai-blocked-icon">⚠</span><div>API bağlantı hatası oluştu. Lütfen sayfayı yenileyin.</div></div>`;
   }
+
+  btn.disabled = false;
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/\n/g,'<br>');
 }
 
 document.getElementById('ai-question').addEventListener('keydown', e => {
