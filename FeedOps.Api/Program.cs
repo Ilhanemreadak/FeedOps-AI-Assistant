@@ -1,8 +1,21 @@
 using FeedOps.Api.Services;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(e => e.Value?.Errors.Count > 0)
+                .SelectMany(e => e.Value!.Errors.Select(x => x.ErrorMessage))
+                .ToList();
+            return new BadRequestObjectResult(new { error = string.Join(" ", errors) });
+        };
+    });
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -15,11 +28,20 @@ builder.Services.AddCors(options =>
         policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 });
 
+// Data & analysis services
 builder.Services.AddScoped<CsvDataService>();
 builder.Services.AddScoped<ProductionAnalysisService>();
 builder.Services.AddScoped<InventoryAnalysisService>();
 builder.Services.AddScoped<ShipmentAnalysisService>();
 builder.Services.AddScoped<QualityAnalysisService>();
+
+// AI safety services (singleton — stateless, regex compiled once)
+builder.Services.AddSingleton<SensitiveDataMaskingService>();
+builder.Services.AddSingleton<PromptInjectionDetectorService>();
+builder.Services.AddSingleton<OutputValidationService>();
+
+// AI orchestration services
+builder.Services.AddScoped<AiAuditLogService>();
 builder.Services.AddScoped<AiRoutingService>();
 builder.Services.AddHttpClient<OllamaService>();
 

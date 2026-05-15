@@ -156,7 +156,8 @@ async function askAi() {
     });
     const d = await res.json();
     box.textContent = d.answer;
-    box.innerHTML += `<div class="meta">Kaynak: ${d.source} | AI kullanıldı: ${d.usedAi ? 'Evet' : 'Hayır (fallback)'}</div>`;
+    const aiStatus = d.blocked ? 'Engellendi' : d.usedOllama ? 'Evet (Ollama)' : 'Hayır (fallback)';
+    box.innerHTML += `<div class="meta">Kaynak: ${d.source} | AI: ${aiStatus}</div>`;
   } catch {
     box.innerHTML = '<span class="error">API bağlantı hatası.</span>';
   }
