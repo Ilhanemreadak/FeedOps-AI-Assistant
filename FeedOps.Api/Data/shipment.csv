@@ -1,0 +1,5 @@
+date,dealer,city,planned_delivery,actual_delivery,status
+2026-05-15,Bayi A,Bursa,10:00,10:30,Delayed
+2026-05-15,Bayi B,Konya,13:00,12:50,On Time
+2026-05-15,Bayi C,İzmir,15:00,16:20,Delayed
+2026-05-15,Bayi D,Ankara,09:30,09:20,On Time

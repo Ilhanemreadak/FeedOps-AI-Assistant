@@ -1,0 +1,5 @@
+date,factory,product,planned_ton,actual_ton,downtime_min
+2026-05-15,Karacabey,Büyükbaş Yem,500,455,38
+2026-05-15,Diyarbakır,Kanatlı Yem,700,720,12
+2026-05-15,Polatlı,Süt Yemi,420,390,45
+2026-05-15,Bursa,Yumurta Yemi,300,275,30

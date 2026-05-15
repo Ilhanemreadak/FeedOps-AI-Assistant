@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeedOps AI Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #222; }
+    header { background: #1a3a5c; color: white; padding: 18px 32px; }
+    header h1 { font-size: 1.4rem; }
+    header p { font-size: 0.85rem; opacity: 0.75; margin-top: 4px; }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .card h2 { font-size: 0.95rem; color: #555; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card .value { font-size: 1.6rem; font-weight: 700; color: #1a3a5c; }
+    .card .label { font-size: 0.82rem; color: #777; margin-top: 2px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin: 2px; }
+    .tag.critical { background: #fee2e2; color: #b91c1c; }
+    .tag.warning { background: #fef3c7; color: #92400e; }
+    .tag.normal { background: #d1fae5; color: #065f46; }
+    .tag.delayed { background: #fee2e2; color: #b91c1c; }
+    ul.detail { margin-top: 10px; padding-left: 16px; font-size: 0.85rem; color: #444; line-height: 1.7; }
+    .ai-box { background: white; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .ai-box h2 { font-size: 1rem; color: #1a3a5c; margin-bottom: 14px; }
+    .ai-input-row { display: flex; gap: 10px; }
+    .ai-input-row input { flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
+    .ai-input-row button { padding: 10px 20px; background: #1a3a5c; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
+    .ai-input-row button:hover { background: #244d78; }
+    .ai-answer { margin-top: 16px; padding: 14px; background: #f8fafc; border-left: 4px solid #1a3a5c; border-radius: 4px; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; display: none; }
+    .ai-answer .meta { font-size: 0.75rem; color: #888; margin-top: 8px; }
+    .loading { color: #888; font-style: italic; }
+    .error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>FeedOps AI Assistant</h1>
+  <p>Üretim · Stok · Sevkiyat · Kalite — Yapay Zeka Destekli Operasyonel Özet</p>
+</header>
+
+<main>
+  <div class="grid" id="cards">
+    <div class="card" id="card-production">
+      <h2>Üretim Özeti</h2>
+      <div class="value" id="prod-achievement">—</div>
+      <div class="label">Hedef gerçekleşme oranı</div>
+      <ul class="detail" id="prod-detail"></ul>
+    </div>
+    <div class="card" id="card-inventory">
+      <h2>Kritik Stok</h2>
+      <div class="value" id="inv-count">—</div>
+      <div class="label">Dikkat gerektiren hammadde</div>
+      <ul class="detail" id="inv-detail"></ul>
+    </div>
+    <div class="card" id="card-shipment">
+      <h2>Sevkiyat Gecikmesi</h2>
+      <div class="value" id="ship-count">—</div>
+      <div class="label">Bugünkü geciken sevkiyat</div>
+      <ul class="detail" id="ship-detail"></ul>
+    </div>
+    <div class="card" id="card-quality">
+      <h2>Kalite Uyarıları</h2>
+      <div class="value" id="qual-count">—</div>
+      <div class="label">Uyarı alan parti sayısı</div>
+      <ul class="detail" id="qual-detail"></ul>
+    </div>
+  </div>
+
+  <div class="ai-box">
+    <h2>Yapay Zekaya Sor</h2>
+    <div class="ai-input-row">
+      <input type="text" id="ai-question" placeholder="Örnek: Bugün kritik stok var mı? / Hangi fabrika hedefte değil?" />
+      <button onclick="askAi()">Sor</button>
+    </div>
+    <div class="ai-answer" id="ai-answer"></div>
+  </div>
+</main>
+
+<script>
+const BASE = '';
+
+async function loadProduction() {
+  const res = await fetch(`${BASE}/api/production/summary`);
+  const d = await res.json();
+  document.getElementById('prod-achievement').textContent = `%${d.achievementPercent}`;
+  const ul = document.getElementById('prod-detail');
+  ul.innerHTML = `<li>Planlanan: ${d.totalPlannedTon} ton</li><li>Gerçekleşen: ${d.totalActualTon} ton</li>`;
+  if (d.factoriesBelowTarget?.length > 0) {
+    d.factoriesBelowTarget.forEach(f => {
+      ul.innerHTML += `<li><span class="tag delayed">${f.factory}</span> eksik: ${f.shortfallTon} ton</li>`;
+    });
+  } else {
+    ul.innerHTML += `<li><span class="tag normal">Tüm fabrikalar hedefe ulaştı</span></li>`;
+  }
+  ul.innerHTML += `<li>En uzun duruş: ${d.highestDowntimeFactory} (${d.highestDowntimeMin} dk)</li>`;
+}
+
+async function loadInventory() {
+  const res = await fetch(`${BASE}/api/inventory/critical`);
+  const d = await res.json();
+  document.getElementById('inv-count').textContent = d.criticalItems?.length ?? 0;
+  const ul = document.getElementById('inv-detail');
+  if (!d.criticalItems || d.criticalItems.length === 0) {
+    ul.innerHTML = `<li><span class="tag normal">Stok seviyeleri normal</span></li>`;
+  } else {
+    d.criticalItems.forEach(i => {
+      const cls = i.riskLevel === 'Critical' ? 'critical' : 'warning';
+      ul.innerHTML += `<li><span class="tag ${cls}">${i.riskLevel}</span> ${i.material}: ${i.daysRemaining} gün</li>`;
+    });
+  }
+}
+
+async function loadShipment() {
+  const res = await fetch(`${BASE}/api/shipment/delays`);
+  const d = await res.json();
+  document.getElementById('ship-count').textContent = d.delayCount ?? 0;
+  const ul = document.getElementById('ship-detail');
+  if (!d.delayCount) {
+    ul.innerHTML = `<li><span class="tag normal">Gecikme yok</span></li>`;
+  } else {
+    ul.innerHTML = `<li>Gecikme oranı: %${d.delayPercent}</li>`;
+    d.delayedShipments?.forEach(s => {
+      ul.innerHTML += `<li><span class="tag delayed">${s.city}</span> ${s.dealer} — ${s.plannedDelivery} → ${s.actualDelivery}</li>`;
+    });
+  }
+}
+
+async function loadQuality() {
+  const res = await fetch(`${BASE}/api/quality/warnings`);
+  const d = await res.json();
+  document.getElementById('qual-count').textContent = d.warningCount ?? 0;
+  const ul = document.getElementById('qual-detail');
+  if (!d.warningCount) {
+    ul.innerHTML = `<li><span class="tag normal">Kalite sorun yok</span></li>`;
+  } else {
+    d.warnings?.forEach(w => {
+      ul.innerHTML += `<li><span class="tag warning">Uyarı</span> ${w.batchNo} — ${w.product}: ${w.explanation}</li>`;
+    });
+  }
+}
+
+async function askAi() {
+  const q = document.getElementById('ai-question').value.trim();
+  if (!q) return;
+  const box = document.getElementById('ai-answer');
+  box.style.display = 'block';
+  box.innerHTML = '<span class="loading">Yanıt hazırlanıyor...</span>';
+
+  try {
+    const res = await fetch(`${BASE}/api/ai/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+    const d = await res.json();
+    box.textContent = d.answer;
+    box.innerHTML += `<div class="meta">Kaynak: ${d.source} | AI kullanıldı: ${d.usedAi ? 'Evet' : 'Hayır (fallback)'}</div>`;
+  } catch {
+    box.innerHTML = '<span class="error">API bağlantı hatası.</span>';
+  }
+}
+
+document.getElementById('ai-question').addEventListener('keydown', e => {
+  if (e.key === 'Enter') askAi();
+});
+
+Promise.all([loadProduction(), loadInventory(), loadShipment(), loadQuality()]);
+</script>
+</body>
+</html>

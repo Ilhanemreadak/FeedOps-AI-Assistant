@@ -1,0 +1,5 @@
+batch_no,product,protein_rate,moisture_rate,result
+B001,Büyükbaş Yem,17.8,11.2,Pass
+B002,Kanatlı Yem,15.1,14.9,Warning
+B003,Süt Yemi,18.5,12.1,Pass
+B004,Yumurta Yemi,14.8,15.4,Warning
