@@ -1,5 +1,50 @@
 date,factory,product,planned_ton,actual_ton,downtime_min
-2026-05-15,Karacabey,Büyükbaş Yem,500,455,38
-2026-05-15,Diyarbakır,Kanatlı Yem,700,720,12
+2026-05-09,Bursa,Büyükbaş Yem,500,512,8
+2026-05-09,Karacabey,Kanatlı Yem,650,630,22
+2026-05-09,Polatlı,Süt Yemi,400,385,35
+2026-05-09,Diyarbakır,Etlik Piliç Yemi,720,745,5
+2026-05-09,Konya,Küçükbaş Yem,300,290,18
+2026-05-09,İzmir,Yumurta Yemi,280,295,0
+2026-05-09,Samsun,Civciv Yemi,150,140,42
+2026-05-10,Bursa,Süt Yemi,480,470,14
+2026-05-10,Karacabey,Büyükbaş Yem,520,535,6
+2026-05-10,Polatlı,Kanatlı Yem,680,645,38
+2026-05-10,Diyarbakır,Kuzu Büyütme Yemi,200,195,20
+2026-05-10,Konya,Yumurta Yemi,300,315,0
+2026-05-10,İzmir,Etlik Piliç Yemi,700,690,12
+2026-05-10,Samsun,Buzağı Başlangıç Yemi,180,165,55
+2026-05-11,Bursa,Kanatlı Yem,640,658,4
+2026-05-11,Karacabey,Küçükbaş Yem,310,295,28
+2026-05-11,Polatlı,Büyükbaş Yem,510,480,47
+2026-05-11,Diyarbakır,Süt Yemi,420,435,8
+2026-05-11,Konya,Civciv Yemi,160,152,30
+2026-05-11,İzmir,Kuzu Büyütme Yemi,220,232,2
+2026-05-11,Samsun,Yumurta Yemi,270,258,25
+2026-05-12,Bursa,Etlik Piliç Yemi,710,725,3
+2026-05-12,Karacabey,Süt Yemi,430,415,40
+2026-05-12,Polatlı,Yumurta Yemi,290,278,32
+2026-05-12,Diyarbakır,Kanatlı Yem,700,718,0
+2026-05-12,Konya,Büyükbaş Yem,490,472,22
+2026-05-12,İzmir,Civciv Yemi,155,162,0
+2026-05-12,Samsun,Kuzu Büyütme Yemi,195,180,68
+2026-05-13,Bursa,Küçükbaş Yem,320,330,5
+2026-05-13,Karacabey,Etlik Piliç Yemi,690,670,35
+2026-05-13,Polatlı,Civciv Yemi,145,138,50
+2026-05-13,Diyarbakır,Büyükbaş Yem,530,548,10
+2026-05-13,Konya,Kanatlı Yem,660,645,18
+2026-05-13,İzmir,Süt Yemi,410,425,2
+2026-05-13,Samsun,Buzağı Başlangıç Yemi,185,170,60
+2026-05-14,Bursa,Yumurta Yemi,300,288,28
+2026-05-14,Karacabey,Kuzu Büyütme Yemi,210,218,4
+2026-05-14,Polatlı,Etlik Piliç Yemi,730,695,72
+2026-05-14,Diyarbakır,Küçükbaş Yem,290,302,0
+2026-05-14,Konya,Süt Yemi,400,388,16
+2026-05-14,İzmir,Kanatlı Yem,670,682,3
+2026-05-14,Samsun,Büyükbaş Yem,480,455,44
+2026-05-15,Bursa,Büyükbaş Yem,500,455,38
+2026-05-15,Karacabey,Kanatlı Yem,700,720,12
 2026-05-15,Polatlı,Süt Yemi,420,390,45
-2026-05-15,Bursa,Yumurta Yemi,300,275,30
+2026-05-15,Diyarbakır,Etlik Piliç Yemi,740,758,8
+2026-05-15,Konya,Küçükbaş Yem,310,298,20
+2026-05-15,İzmir,Yumurta Yemi,290,305,0
+2026-05-15,Samsun,Civciv Yemi,160,148,55

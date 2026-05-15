@@ -15,7 +15,10 @@ public class QualityWarningsDto
 {
     public List<QualityWarningItemDto> Warnings { get; set; } = [];
     public int WarningCount { get; set; }
+    public int TotalBatches { get; set; }
+    public double WarningRate { get; set; }
     public List<string> AffectedProducts { get; set; } = [];
+    public List<string> RepeatedWarningProducts { get; set; } = [];
 }
 
 public class QualityAnalysisService(CsvDataService csv)
@@ -24,6 +27,12 @@ public class QualityAnalysisService(CsvDataService csv)
     {
         var records = csv.LoadQuality();
         var warnings = records.Where(r => r.Result == "Warning").ToList();
+
+        var repeatedProducts = warnings
+            .GroupBy(r => r.Product)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToList();
 
         return new QualityWarningsDto
         {
@@ -36,7 +45,12 @@ public class QualityAnalysisService(CsvDataService csv)
                 Explanation = BuildExplanation(r)
             }).ToList(),
             WarningCount = warnings.Count,
-            AffectedProducts = warnings.Select(r => r.Product).Distinct().ToList()
+            TotalBatches = records.Count,
+            WarningRate = records.Count > 0
+                ? Math.Round((double)warnings.Count / records.Count * 100, 1)
+                : 0,
+            AffectedProducts = warnings.Select(r => r.Product).Distinct().ToList(),
+            RepeatedWarningProducts = repeatedProducts
         };
     }
 
@@ -55,17 +69,23 @@ public class QualityAnalysisService(CsvDataService csv)
     public string ToReadableSummary()
     {
         var result = GetWarnings();
-        if (result.WarningCount == 0)
-            return "Bugün tüm kalite testleri başarıyla geçti. Herhangi bir uyarı bulunmuyor.";
-
         var lines = new List<string>
         {
-            $"Toplam {result.WarningCount} parti kalite uyarısı aldı.",
-            $"Etkilenen ürünler: {string.Join(", ", result.AffectedProducts)}"
+            $"Toplam {result.TotalBatches} parti test edildi, {result.WarningCount} uyarı (%{result.WarningRate})"
         };
-        foreach (var w in result.Warnings)
-            lines.Add($"  - Parti {w.BatchNo} ({w.Product}): {w.Explanation}");
 
+        if (result.WarningCount == 0)
+        {
+            lines.Add("Tüm kalite testleri başarıyla geçti.");
+        }
+        else
+        {
+            lines.Add($"Uyarı alan ürünler: {string.Join(", ", result.AffectedProducts)}");
+            if (result.RepeatedWarningProducts.Count > 0)
+                lines.Add($"Tekrarlayan uyarı: {string.Join(", ", result.RepeatedWarningProducts)}");
+            foreach (var w in result.Warnings)
+                lines.Add($"  - Parti {w.BatchNo} ({w.Product}): {w.Explanation}");
+        }
         return string.Join("\n", lines);
     }
 }

@@ -1,7 +1,9 @@
 # FeedOps AI Assistant
 
-A local-first demo project that simulates an AI assistant for a feed / supply-chain company.  
-The system reads CSV files, exposes REST endpoints, and answers natural-language questions using Ollama (with a readable Turkish fallback if Ollama is offline).
+A local-first interview demo that simulates an AI assistant for a feed / agriculture / supply-chain company.  
+The system reads local CSV files, exposes REST endpoints, and answers natural-language questions in Turkish using Ollama (with a readable Turkish fallback if Ollama is offline).
+
+> **Not:** Tüm veriler demo amaçlı oluşturulmuş sahte verilerdir. Gerçek şirket, fabrika veya bayi bilgisi içermez.
 
 ---
 
@@ -160,6 +162,57 @@ curl -X POST http://localhost:5000/api/ai/ask \
 | Future relational data | Amazon RDS (PostgreSQL / MySQL) |
 | Future semantic/vector search | Amazon OpenSearch Service |
 | Static frontend | Amazon S3 + CloudFront |
+
+---
+
+## Örnek Sorular
+
+### Yardım / Yetenekler
+```
+Ne yapabilirsin?
+Bu sistem ne işe yarar?
+Hangi konularda yardımcı olabilirsin?
+```
+
+### Stok / Hammadde
+```
+Bugün kritik stok var mı?
+Hangi hammaddeler minimum stok seviyesinin altında?
+Stok durumunu özetler misin?
+Günlük tüketimi yüksek hammaddeler hangileri?
+```
+
+### Üretim
+```
+Üretim hedefinin altında kalan fabrikalar hangileri?
+Hangi fabrika en yüksek performansı gösterdi?
+En yüksek duruş süresi hangi fabrikada?
+Bugünkü üretim performansını özetle
+```
+
+### Sevkiyat
+```
+Sevkiyat gecikmeleri var mı?
+Geciken bayiler hangileri?
+En çok gecikme hangi şehirde?
+Zamanında teslimat oranı nasıl?
+```
+
+### Kalite
+```
+Kalite uyarısı olan partiler neler?
+Nem oranı yüksek partiler var mı?
+Tekrarlayan kalite uyarısı olan ürünler hangileri?
+Kalite durumunu özetle
+```
+
+### Yönetici Özeti
+```
+Genel operasyon özeti ver
+Bugünkü en önemli riskler neler?
+Öncelikli aksiyonlar neler?
+Stok, üretim, sevkiyat ve kaliteyi birlikte değerlendir
+```
 
 ---
 

@@ -15,6 +15,8 @@ public class InventoryCriticalDto
 {
     public List<InventoryItemDto> CriticalItems { get; set; } = [];
     public int TotalCriticalCount { get; set; }
+    public int WarningCount { get; set; }
+    public int HealthyCount { get; set; }
 }
 
 public class InventoryAnalysisService(CsvDataService csv)
@@ -23,7 +25,7 @@ public class InventoryAnalysisService(CsvDataService csv)
     {
         var records = csv.LoadInventory();
 
-        var items = records.Select(r =>
+        var all = records.Select(r =>
         {
             double days = r.DailyUsageTon > 0
                 ? Math.Round(r.CurrentStockTon / r.DailyUsageTon, 1)
@@ -43,31 +45,41 @@ public class InventoryAnalysisService(CsvDataService csv)
                 DaysRemaining = days,
                 RiskLevel = risk
             };
-        })
-        .Where(i => i.RiskLevel != "Normal")
-        .OrderByDescending(i => i.RiskLevel == "Critical")
-        .ToList();
+        }).ToList();
+
+        var nonNormal = all
+            .Where(i => i.RiskLevel != "Normal")
+            .OrderBy(i => i.RiskLevel == "Critical" ? 0 : 1)
+            .ThenBy(i => i.DaysRemaining)
+            .ToList();
 
         return new InventoryCriticalDto
         {
-            CriticalItems = items,
-            TotalCriticalCount = items.Count(i => i.RiskLevel == "Critical")
+            CriticalItems = nonNormal,
+            TotalCriticalCount = all.Count(i => i.RiskLevel == "Critical"),
+            WarningCount = all.Count(i => i.RiskLevel == "Warning"),
+            HealthyCount = all.Count(i => i.RiskLevel == "Normal")
         };
     }
 
     public string ToReadableSummary()
     {
         var result = GetCritical();
-        if (result.CriticalItems.Count == 0)
-            return "Tüm hammadde stokları normal seviyede. Kritik bir durum bulunmuyor.";
-
         var lines = new List<string>
         {
-            $"Dikkat gerektiren hammadde sayısı: {result.CriticalItems.Count} ({result.TotalCriticalCount} kritik)"
+            $"Kritik stok sayısı: {result.TotalCriticalCount}, Uyarı: {result.WarningCount}, Normal: {result.HealthyCount}"
         };
-        foreach (var item in result.CriticalItems)
-            lines.Add($"  - {item.Material}: {item.CurrentStockTon} ton mevcut, {item.DaysRemaining} günlük stok kaldı. Risk: {item.RiskLevel}");
 
+        if (result.CriticalItems.Count == 0)
+        {
+            lines.Add("Tüm hammadde stokları normal seviyede.");
+        }
+        else
+        {
+            lines.Add("Dikkat gerektiren hammaddeler:");
+            foreach (var item in result.CriticalItems)
+                lines.Add($"  - {item.Material}: {item.CurrentStockTon} ton mevcut, {item.DaysRemaining} günlük stok kaldı. Risk: {item.RiskLevel}");
+        }
         return string.Join("\n", lines);
     }
 }

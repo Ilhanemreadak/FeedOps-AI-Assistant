@@ -167,8 +167,39 @@
       padding-top: 8px;
       border-top: 1px solid var(--border);
       list-style: none;
+      display: none;
     }
+    .stat-detail.open { display: block; }
     .stat-detail li { padding: 1px 0; }
+
+    .stat-toggle {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: var(--green-forest);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .stat-toggle:hover { color: var(--green-deep); }
+    .stat-toggle .arrow { transition: transform .2s; display: inline-block; }
+    .stat-toggle.open .arrow { transform: rotate(180deg); }
+
+    /* ── Chip categories ─────────────────────────── */
+    .chip-section { margin-bottom: 16px; }
+    .chip-category-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
 
     /* ── Tags ─────────────────────────────────────── */
     .tag {
@@ -428,6 +459,7 @@
       </div>
       <div class="stat-value" id="prod-value">—</div>
       <div class="stat-desc">Hedef gerçekleşme oranı</div>
+      <button class="stat-toggle" id="prod-toggle" onclick="toggleDetail('prod-detail','prod-toggle')"><span class="arrow">▼</span> Detay</button>
       <ul class="stat-detail" id="prod-detail"></ul>
     </div>
 
@@ -438,6 +470,7 @@
       </div>
       <div class="stat-value alert-val" id="inv-value">—</div>
       <div class="stat-desc">Dikkat gerektiren hammadde</div>
+      <button class="stat-toggle" id="inv-toggle" onclick="toggleDetail('inv-detail','inv-toggle')"><span class="arrow">▼</span> Detay</button>
       <ul class="stat-detail" id="inv-detail"></ul>
     </div>
 
@@ -448,6 +481,7 @@
       </div>
       <div class="stat-value warn-val" id="ship-value">—</div>
       <div class="stat-desc">Bugün geciken sevkiyat</div>
+      <button class="stat-toggle" id="ship-toggle" onclick="toggleDetail('ship-detail','ship-toggle')"><span class="arrow">▼</span> Detay</button>
       <ul class="stat-detail" id="ship-detail"></ul>
     </div>
 
@@ -458,6 +492,7 @@
       </div>
       <div class="stat-value warn-val" id="qual-value">—</div>
       <div class="stat-desc">Uyarı alan parti sayısı</div>
+      <button class="stat-toggle" id="qual-toggle" onclick="toggleDetail('qual-detail','qual-toggle')"><span class="arrow">▼</span> Detay</button>
       <ul class="stat-detail" id="qual-detail"></ul>
     </div>
 
@@ -475,14 +510,8 @@
 
       <div class="ai-body">
 
-        <!-- Suggested chips -->
-        <div class="chips">
-          <button class="chip" onclick="fillAndAsk('Bugün kritik stok var mı?')">Bugün kritik stok var mı?</button>
-          <button class="chip" onclick="fillAndAsk('Üretim hedefinin altında kalan fabrikalar hangileri?')">Hedefin altında kalan fabrikalar?</button>
-          <button class="chip" onclick="fillAndAsk('Sevkiyat gecikmeleri var mı?')">Sevkiyat gecikmeleri?</button>
-          <button class="chip" onclick="fillAndAsk('Kalite uyarısı olan partiler neler?')">Kalite uyarıları?</button>
-          <button class="chip" onclick="fillAndAsk('Genel operasyon özeti ver')">Genel operasyon özeti</button>
-        </div>
+        <!-- Suggested chips by category -->
+        <div id="chip-container"></div>
 
         <!-- Input -->
         <div class="ai-input-wrap">
@@ -688,6 +717,62 @@ document.getElementById('ai-question').addEventListener('keydown', e => {
   if (e.key === 'Enter') askAi();
 });
 
+/* ── Chip categories ────────────────────────────── */
+const chipCategories = [
+  { label: "Genel", items: [
+    "Ne yapabilirsin?",
+    "Genel operasyon özeti ver",
+    "Bugünkü en önemli riskler neler?",
+    "Öncelikli aksiyonlar neler?"
+  ]},
+  { label: "Stok", items: [
+    "Bugün kritik stok var mı?",
+    "Hangi hammaddeler minimum stok altında?",
+    "Stok durumunu özetler misin?"
+  ]},
+  { label: "Üretim", items: [
+    "Üretim hedefinin altında kalan fabrikalar?",
+    "En yüksek duruş süresi hangi fabrikada?",
+    "Hangi fabrika en yüksek performansı gösterdi?"
+  ]},
+  { label: "Sevkiyat", items: [
+    "Sevkiyat gecikmeleri var mı?",
+    "Geciken bayiler hangileri?",
+    "Zamanında teslimat oranı nasıl?"
+  ]},
+  { label: "Kalite", items: [
+    "Kalite uyarısı olan partiler neler?",
+    "Nem oranı yüksek partiler var mı?",
+    "Tekrarlayan kalite uyarısı olan ürünler?"
+  ]}
+];
+
+function toggleDetail(detailId, toggleId) {
+  document.getElementById(detailId).classList.toggle('open');
+  document.getElementById(toggleId).classList.toggle('open');
+}
+
+function renderChips() {
+  const container = document.getElementById('chip-container');
+  container.innerHTML = chipCategories.map(cat =>
+    `<div class="chip-section">
+      <div class="chip-category-label">${cat.label}</div>
+      <div class="chips" id="chips-${cat.label}"></div>
+    </div>`
+  ).join('');
+  chipCategories.forEach(cat => {
+    const div = document.getElementById('chips-' + cat.label);
+    cat.items.forEach(q => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = q;
+      btn.addEventListener('click', () => fillAndAsk(q));
+      div.appendChild(btn);
+    });
+  });
+}
+
+renderChips();
 Promise.all([loadProduction(), loadInventory(), loadShipment(), loadQuality()]);
 </script>
 </body>

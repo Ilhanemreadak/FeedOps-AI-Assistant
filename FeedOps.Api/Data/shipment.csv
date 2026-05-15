@@ -1,5 +1,26 @@
 date,dealer,city,planned_delivery,actual_delivery,status
-2026-05-15,Bayi A,Bursa,10:00,10:30,Delayed
-2026-05-15,Bayi B,Konya,13:00,12:50,On Time
-2026-05-15,Bayi C,İzmir,15:00,16:20,Delayed
+2026-05-15,Bayi A,Bursa,08:00,08:25,Delayed
+2026-05-15,Bayi B,Konya,09:00,08:55,On Time
+2026-05-15,Bayi C,İzmir,10:00,11:15,Delayed
 2026-05-15,Bayi D,Ankara,09:30,09:20,On Time
+2026-05-15,Bayi E,Balıkesir,11:00,11:00,On Time
+2026-05-15,Bayi F,Eskişehir,10:30,11:40,Delayed
+2026-05-15,Bayi G,Kocaeli,08:30,08:45,Delayed
+2026-05-15,Bayi H,Sakarya,12:00,11:50,On Time
+2026-05-15,Bayi I,Manisa,13:00,13:00,On Time
+2026-05-15,Bayi J,Afyon,14:00,15:10,Delayed
+2026-05-15,Bayi K,Kayseri,15:00,14:45,On Time
+2026-05-15,Bayi L,Samsun,16:00,16:35,Delayed
+2026-05-15,Bayi M,Diyarbakır,09:00,09:05,On Time
+2026-05-15,Bayi N,Bursa,13:30,14:20,Delayed
+2026-05-15,Bayi O,Konya,10:00,09:55,On Time
+2026-05-15,Bayi P,İzmir,14:30,14:30,On Time
+2026-05-15,Bayi R,Ankara,11:30,12:45,Delayed
+2026-05-15,Bayi S,Kayseri,08:00,08:00,On Time
+2026-05-15,Bayi T,Eskişehir,15:30,15:20,On Time
+2026-05-15,Bayi U,Manisa,12:30,13:50,Delayed
+2026-05-15,Bayi V,Balıkesir,09:30,09:30,On Time
+2026-05-15,Bayi W,Sakarya,10:30,10:20,On Time
+2026-05-15,Bayi X,Afyon,11:00,12:05,Delayed
+2026-05-15,Bayi Y,Kocaeli,14:00,14:10,Delayed
+2026-05-15,Bayi Z,Samsun,13:00,12:55,On Time

@@ -14,9 +14,11 @@ public class ShipmentDelaysDto
 {
     public List<DelayedShipmentDto> DelayedShipments { get; set; } = [];
     public int DelayCount { get; set; }
+    public int OnTimeCount { get; set; }
     public double DelayPercent { get; set; }
     public List<string> DelayedCities { get; set; } = [];
     public List<string> DelayedDealers { get; set; } = [];
+    public string? MostDelayedCity { get; set; }
 }
 
 public class ShipmentAnalysisService(CsvDataService csv)
@@ -25,6 +27,13 @@ public class ShipmentAnalysisService(CsvDataService csv)
     {
         var records = csv.LoadShipments();
         var delayed = records.Where(r => r.Status == "Delayed").ToList();
+        var onTime = records.Where(r => r.Status == "On Time").ToList();
+
+        var mostDelayedCity = delayed
+            .GroupBy(r => r.City)
+            .OrderByDescending(g => g.Count())
+            .Select(g => g.Key)
+            .FirstOrDefault();
 
         return new ShipmentDelaysDto
         {
@@ -36,26 +45,34 @@ public class ShipmentAnalysisService(CsvDataService csv)
                 ActualDelivery = r.ActualDelivery
             }).ToList(),
             DelayCount = delayed.Count,
+            OnTimeCount = onTime.Count,
             DelayPercent = records.Count > 0
                 ? Math.Round((double)delayed.Count / records.Count * 100, 1)
                 : 0,
             DelayedCities = delayed.Select(r => r.City).Distinct().ToList(),
-            DelayedDealers = delayed.Select(r => r.Dealer).Distinct().ToList()
+            DelayedDealers = delayed.Select(r => r.Dealer).Distinct().ToList(),
+            MostDelayedCity = mostDelayedCity
         };
     }
 
     public string ToReadableSummary()
     {
         var result = GetDelays();
-        if (result.DelayCount == 0)
-            return "Bugün tüm sevkiyatlar zamanında tamamlandı. Herhangi bir gecikme bulunmuyor.";
-
         var lines = new List<string>
         {
-            $"Toplam {result.DelayCount} sevkiyat gecikti (%{result.DelayPercent}).",
-            $"Geciken şehirler: {string.Join(", ", result.DelayedCities)}",
-            $"Geciken bayiler: {string.Join(", ", result.DelayedDealers)}"
+            $"Zamanında: {result.OnTimeCount} sevkiyat, Gecikmeli: {result.DelayCount} sevkiyat (%{result.DelayPercent})"
         };
+
+        if (result.DelayCount == 0)
+        {
+            lines.Add("Bugün tüm sevkiyatlar zamanında tamamlandı.");
+        }
+        else
+        {
+            lines.Add($"En çok gecikme yaşanan şehir: {result.MostDelayedCity}");
+            lines.Add($"Geciken şehirler: {string.Join(", ", result.DelayedCities)}");
+            lines.Add($"Geciken bayiler: {string.Join(", ", result.DelayedDealers)}");
+        }
         return string.Join("\n", lines);
     }
 }
